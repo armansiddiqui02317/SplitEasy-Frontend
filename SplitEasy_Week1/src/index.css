@@ -723,6 +723,7 @@ button {
   outline: none;
   color: var(--text);
   background: transparent;
+  -moz-appearance: none;
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
@@ -1430,5 +1431,105 @@ a:focus-visible {
 
   .select-wrapper select {
     height: 46px;
+  }
+}
+
+/* EDIT EXPENSE FORM */
+
+.expense-row {
+  flex-wrap: wrap;
+}
+
+.expense-edit-form {
+  flex: 0 0 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 12px;
+  padding: 18px;
+  background: rgba(8, 16, 12, 0.55);
+  border: 1px solid rgba(169, 232, 199, 0.14);
+  border-radius: 13px;
+  animation: fadeUp .3s ease both;
+}
+
+.expense-edit-form h3 {
+  margin: 0 0 3px;
+  color: #e8f4eb;
+  font: 700 16px Manrope, sans-serif;
+}
+
+.expense-edit-form .form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.expense-edit-form .form-field input,
+.expense-edit-form .form-field select {
+  width: 100%;
+  background: rgba(5, 12, 8, .75);
+  color: #f0f7f2;
+  border: 1px solid rgba(191, 222, 200, .16);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.expense-edit-form .form-field select option {
+  background: #17221b;
+  color: #fff;
+}
+
+.expense-edit-form .participant-list {
+  margin-top: 0;
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+/* PRIMARY BUTTON */
+
+.button-primary {
+  background: linear-gradient(135deg, #b8efce, #75bb92);
+  color: #14251b;
+  border: 1px solid rgba(169, 232, 199, .3);
+  padding: 10px 15px;
+  cursor: pointer;
+  box-shadow: 0 5px 18px rgba(169, 232, 199, .12);
+}
+
+.button-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(169, 232, 199, .25);
+}
+
+.button-primary:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.expense-edit-form .button-dark {
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .expense-edit-form {
+    padding: 13px;
+  }
+
+  .expense-edit-form .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-actions {
+    justify-content: stretch;
+  }
+
+  .edit-actions button {
+    flex: 1;
   }
 }

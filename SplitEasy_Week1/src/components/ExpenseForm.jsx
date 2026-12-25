@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   Plus,
   Receipt,
@@ -12,13 +12,22 @@ import {
 export default function ExpenseForm({ members, onAdd }) {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
-  const [paidBy, setPaidBy] = useState(members[0]?.id || '');
+  const [paidBy, setPaidBy] = useState('');
   const [participants, setParticipants] = useState([]);
   const [customSplit, setCustomSplit] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  function submit(event) {
+  useEffect(() => {
+    if (!members.some((member) => member.id === paidBy)) {
+      setPaidBy(members[0]?.id || '');
+    }
+  }, [members, paidBy]);
+
+  async function submit(event) {
     event.preventDefault();
+
+    if (submitting) return;
 
     const numericAmount = Number(amount);
 
@@ -30,30 +39,39 @@ export default function ExpenseForm({ members, onAdd }) {
       return setError('Enter an amount greater than zero.');
     }
 
-    if (!members.some((m) => m.id === paidBy)) {
+    if (!members.some((member) => member.id === paidBy)) {
       return setError('Please select who paid.');
     }
 
     const selected = customSplit
       ? participants
-      : members.map((m) => m.id);
+      : members.map((member) => member.id);
 
     if (!selected.length) {
       return setError('Select at least one person to share this expense.');
     }
 
-    onAdd({
-      description: description.trim(),
-      amount: Math.round(numericAmount * 100) / 100,
-      paidBy,
-      participants: selected
-    });
-
-    setDescription('');
-    setAmount('');
-    setCustomSplit(false);
-    setParticipants([]);
+    setSubmitting(true);
     setError('');
+
+    try {
+      await onAdd({
+        description: description.trim(),
+        amount: Math.round(numericAmount * 100) / 100,
+        paidBy,
+        participants: selected
+      });
+
+      setDescription('');
+      setAmount('');
+      setCustomSplit(false);
+      setParticipants([]);
+      setError('');
+    } catch (err) {
+      setError(err.message || 'Failed to add expense.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function toggleParticipant(id) {
@@ -91,6 +109,7 @@ export default function ExpenseForm({ members, onAdd }) {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. Dinner, groceries, cab ride"
               maxLength={70}
+              disabled={submitting}
             />
           </label>
 
@@ -106,6 +125,7 @@ export default function ExpenseForm({ members, onAdd }) {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
+                  disabled={submitting}
                 />
               </div>
             </label>
@@ -117,6 +137,7 @@ export default function ExpenseForm({ members, onAdd }) {
                 <select
                   value={paidBy}
                   onChange={(e) => setPaidBy(e.target.value)}
+                  disabled={submitting}
                 >
                   {members.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -141,6 +162,7 @@ export default function ExpenseForm({ members, onAdd }) {
                 <input
                   type="checkbox"
                   checked={customSplit}
+                  disabled={submitting}
                   onChange={(e) => {
                     setCustomSplit(e.target.checked);
                     setParticipants([]);
@@ -157,6 +179,7 @@ export default function ExpenseForm({ members, onAdd }) {
                     <input
                       type="checkbox"
                       checked={participants.includes(m.id)}
+                      disabled={submitting}
                       onChange={() => toggleParticipant(m.id)}
                     />
                     <span className="participant-check">
@@ -181,9 +204,10 @@ export default function ExpenseForm({ members, onAdd }) {
           <button
             className="button button-primary submit-expense"
             type="submit"
+            disabled={submitting}
           >
             <Plus size={17} />
-            Add expense
+            {submitting ? 'Adding...' : 'Add expense'}
           </button>
         </form>
       )}

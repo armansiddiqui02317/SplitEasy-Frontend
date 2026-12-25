@@ -14,17 +14,43 @@ const colors = [
 export default function GroupMembers({ members, onAdd, onRemove }) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [removingId, setRemovingId] = useState('');
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
 
-    const result = onAdd(name);
+    if (adding) return;
 
-    if (result.ok) {
-      setName('');
-      setError('');
-    } else {
-      setError(result.message);
+    setAdding(true);
+    setError('');
+
+    try {
+      const result = await onAdd(name);
+
+      if (result?.ok) {
+        setName('');
+      } else {
+        setError(result?.message || 'Could not add person.');
+      }
+    } catch (err) {
+      setError(err.message || 'Could not add person.');
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  async function handleRemove(id) {
+    if (removingId) return;
+
+    setRemovingId(id);
+
+    try {
+      await onRemove(id);
+    } catch (err) {
+      setError(err.message || 'Could not remove person.');
+    } finally {
+      setRemovingId('');
     }
   }
 
@@ -56,12 +82,13 @@ export default function GroupMembers({ members, onAdd, onRemove }) {
 
             <button
               className="icon-button remove-button"
-              onClick={() => onRemove(member.id)}
+              onClick={() => handleRemove(member.id)}
               aria-label={`Remove ${member.name}`}
               title="Remove member"
               type="button"
+              disabled={Boolean(removingId)}
             >
-              <X size={15} />
+              {removingId === member.id ? '...' : <X size={15} />}
             </button>
           </div>
         ))}
@@ -88,15 +115,16 @@ export default function GroupMembers({ members, onAdd, onRemove }) {
           placeholder="Add a person's name"
           aria-label="New member name"
           maxLength={30}
+          disabled={adding}
         />
 
         <button
           className="button button-dark small-button"
           type="submit"
-          disabled={members.length >= 6}
+          disabled={members.length >= 6 || adding}
         >
           <Plus size={16} />
-          Add
+          {adding ? 'Adding...' : 'Add'}
         </button>
       </form>
 
